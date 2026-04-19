@@ -7,14 +7,14 @@
     <div v-if="loading" class="loading">Chargement...</div>
     <div v-else class="table-container">
       <table class="data-table">
-        <thead><tr><th>ID</th><th>Nom</th><th>Client</th><th>Status</th><th>Deadline</th><th>Actions</th></tr></thead>
+        <thead><tr><th>ID</th><th>Nom</th><th>Client</th><th>Statut</th><th>Date limite</th><th>Actions</th></tr></thead>
         <tbody>
           <tr v-for="p in filtered" :key="p.project_id">
             <td>#{{ p.project_id }}</td>
-            <td>{{ p.project_name }}</td>
+            <td>{{ p.project_title }}</td>
             <td>{{ p.project_clientid }}</td>
-            <td><span :class="['badge', p.project_status]">{{ p.project_status }}</span></td>
-            <td>{{ p.project_deadline }}</td>
+            <td><span :class="['badge', p.project_status]">{{ p.project_status === 'active' ? 'Actif' : p.project_status === 'completed' ? 'Terminé' : 'En attente' }}</span></td>
+            <td>{{ p.project_date_due ? p.project_date_due.substring(0,10) : "-" }}</td>
             <td><button @click="del(p.project_id)" class="btn-icon">🗑️</button></td>
           </tr>
           <tr v-if="filtered.length===0"><td colspan="6" class="empty">Aucun projet</td></tr>
@@ -27,7 +27,7 @@
         <form @submit.prevent="save" class="form">
           <div class="form-group"><label>Nom *</label><input v-model="form.project_name" required /></div>
           <div class="form-group"><label>Description</label><textarea v-model="form.project_description" rows="3"></textarea></div>
-          <div class="form-group"><label>Deadline</label><input type="date" v-model="form.project_deadline" /></div>
+          <div class="form-group"><label>Date limite</label><input type="date" v-model="form.project_date_due" /></div>
           <div class="form-group"><label>Status</label>
             <select v-model="form.project_status">
               <option value="active">Actif</option>
@@ -46,16 +46,17 @@
 </template>
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import axios from 'axios'
+import axios from '@/services/axios'
 const items = ref([])
 const search = ref('')
 const loading = ref(false)
 const showModal = ref(false)
-const form = ref({ project_name: '', project_description: '', project_deadline: '', project_status: 'active' })
-const filtered = computed(() => items.value.filter((p: any) => p.project_name?.toLowerCase().includes(search.value.toLowerCase())))
-const fetch = async () => { loading.value = true; try { items.value = (await axios.get('/projects')).data } finally { loading.value = false } }
-const save = async () => { await axios.post('/projects', form.value); await fetch(); showModal.value = false }
-const del = async (id: number) => { if(confirm('Supprimer ?')) { await axios.delete(`/projects/${id}`); await fetch() } }
+const form = ref({ project_name: '', project_description: '', project_date_due: '', project_status: 'active' })
+const filtered = computed(() => items.value.filter((p: any) => p.project_title?.toLowerCase().includes(search.value.toLowerCase())))
+const getHeaders = () => ({ headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } })
+const fetch = async () => { loading.value = true; try { items.value = (await axios.get('/projects', getHeaders())).data } finally { loading.value = false } }
+const save = async () => { await axios.post('/projects', form.value, getHeaders()); await fetch(); showModal.value = false }
+const del = async (id: number) => { if(confirm('Supprimer ?')) { await axios.delete(`/projects/${id}`, getHeaders()); await fetch() } }
 onMounted(fetch)
 </script>
 <style scoped>

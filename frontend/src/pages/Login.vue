@@ -51,7 +51,7 @@ const handleLogin = async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #787070 0%, #524b5d 100%);
   padding: 20px;
 }
 .login-card {
@@ -95,10 +95,10 @@ const handleLogin = async () => {
 }
 .form-group input:focus {
   outline: none;
-  border-color: #667eea;
+  border-color: #3e3131;
 }
 .login-btn {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #2f2d2e 0%, #757079 100%);
   color: white;
   padding: 12px;
   border: none;

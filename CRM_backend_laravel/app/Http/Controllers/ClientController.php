@@ -55,4 +55,19 @@ class ClientController extends Controller
         $client->delete();
         return response()->json(['message' => 'Client deleted']);
     }
+    public function import(Request $request)
+{
+    $data = $request->json()->all(); // إذا تبعت JSON
+    // أو
+    $file = $request->file('file'); // إذا تبعت Excel/CSV
+
+    foreach ($data as $row) {
+        Client::updateOrCreate(
+            ['client_email' => $row['client_email']],
+            $row
+        );
+    }
+
+    return response()->json(['message' => 'Import réussi'], 200);
+}
 }

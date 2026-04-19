@@ -106,7 +106,7 @@ import axios from '../../services/axios'
 const columns = [
   { key: 'client_company_name', label: 'Company',          required: true,  sample: 'Acme Corp' },
   { key: 'client_phone',        label: 'Phonenumber',      required: false, sample: '+216 12 345 678' },
-  { key: 'client_website',      label: 'Website',          required: false, sample: 'acme.com' },
+  { key: 'client_website',      label: 'Site Web',          required: false, sample: 'acme.com' },
   { key: 'client_status',       label: 'Status',           required: false, sample: 'active' },
   { key: 'client_description',  label: 'Description',      required: false, sample: 'Client VIP' },
   { key: 'client_vat',          label: 'Vat',              required: false, sample: 'TN12345' },

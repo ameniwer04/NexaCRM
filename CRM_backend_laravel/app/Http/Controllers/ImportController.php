@@ -2,6 +2,7 @@
 namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Client;
+
 class ImportController extends Controller
 {
     public function importClients(Request $request)
@@ -11,12 +12,21 @@ class ImportController extends Controller
         $file = $request->file('file');
         $handle = fopen($file->getPathname(), 'r');
         
+        // تنظيف الـ header
         $header = fgetcsv($handle);
+        $header = array_map('trim', $header);
+        $header = array_filter($header);
+        $header = array_values($header);
+
         $imported = 0;
         $errors = [];
         
         while (($row = fgetcsv($handle)) !== false) {
             try {
+                // تنظيف الـ row
+                $row = array_map('trim', $row);
+                $row = array_slice($row, 0, count($header));
+
                 if (count($row) !== count($header)) continue;
                 if (empty(array_filter($row))) continue;
 

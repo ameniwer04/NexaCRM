@@ -74,4 +74,9 @@ class Lead extends Model
         return $this->hasMany(Note::class, 'noteresource_id', 'lead_id')
                     ->where('noteresource_type', 'lead');
     }
+    // Lead -> Status
+    public function status()
+    {
+        return $this->belongsTo(LeadStatus::class, 'lead_status', 'leadstatus_id');
+    }
 }

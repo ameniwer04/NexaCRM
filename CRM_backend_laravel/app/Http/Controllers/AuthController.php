@@ -10,7 +10,7 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $credentials = [
-            'email' => $request->email,
+            'email'    => $request->email,
             'password' => $request->password,
         ];
 
@@ -18,11 +18,20 @@ class AuthController extends Controller
             return response()->json(['error' => 'Email ou mot de passe incorrect'], 401);
         }
 
+        $user = auth('api')->user();
+
         return response()->json([
             'access_token' => $token,
-            'token_type' => 'bearer',
-            'expires_in' => auth('api')->factory()->getTTL() * 60,
-            'user' => auth('api')->user(),
+            'token_type'   => 'bearer',
+            'expires_in'   => auth('api')->factory()->getTTL() * 60,
+            'user'         => [
+                'id'         => $user->id,
+                'first_name' => $user->first_name,
+                'last_name'  => $user->last_name,
+                'email'      => $user->email,
+                'position'   => $user->type,  // ✅ type → position
+                'clientid'   => $user->clientid,
+            ]
         ]);
     }
 
