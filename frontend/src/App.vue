@@ -1,13 +1,10 @@
 <template>
   <div :class="['app', theme]">
-    <!-- Header global avec bouton thème -->
     <header class="app-header">
       <button @click="toggleTheme" class="theme-btn">
         {{ theme === 'light' ? '🌞 Clair' : '🌙 Sombre' }}
       </button>
     </header>
-
-    <!-- Tout le reste des pages -->
     <router-view />
   </div>
 </template>
@@ -22,34 +19,57 @@ onMounted(() => {
   authStore.checkAuth()
 })
 
-// Thème global
 const theme = ref<'light' | 'dark'>('light')
 const toggleTheme = () => {
   theme.value = theme.value === 'light' ? 'dark' : 'light'
 }
 
-// Fournir le thème aux composants enfants
 provide('theme', theme)
 provide('toggleTheme', toggleTheme)
 </script>
 
-<style scoped>
+<!-- ⚠️ بدون scoped — global عشان تتطبّق على الكل -->
+<style>
+/* ====== CSS Variables حسب الثيم ====== */
 .app.light {
-  background: #f5f7fa;
-  color: #333;
+  --bg-main: #f5f7fa;
+  --bg-card: #ffffff;
+  --bg-sidebar: #7a6060;
+  --text-primary: #333333;
+  --text-secondary: #666666;
+  --text-sidebar: #ffffff;
+  --border-color: #e0e0e0;
+  --header-bg: #ffffff;
+  --hover-bg: rgba(255,255,255,0.15);
 }
 
 .app.dark {
-  background: #1c1c1c;
-  color: #f0f0f0;
+  --bg-main: #1a1a2e;
+  --bg-card: #16213e;
+  --bg-sidebar: #0f0f1a;
+  --text-primary: #f0f0f0;
+  --text-secondary: #aaaaaa;
+  --text-sidebar: #dddddd;
+  --border-color: #2e2e4e;
+  --header-bg: #12122a;
+  --hover-bg: rgba(255,255,255,0.08);
 }
 
-/* Header et bouton thème */
+/* ====== تطبيق Variables على الكل ====== */
+.app {
+  min-height: 100vh;
+  background: var(--bg-main);
+  color: var(--text-primary);
+  transition: background 0.3s, color 0.3s;
+}
+
 .app-header {
   padding: 12px 24px;
   display: flex;
   justify-content: flex-end;
-  border-bottom: 1px solid #e0e0e0;
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--border-color);
+  transition: background 0.3s;
 }
 
 .theme-btn {
@@ -59,23 +79,11 @@ provide('toggleTheme', toggleTheme)
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
+  background: var(--border-color);
+  color: var(--text-primary);
 }
 
-.app.light .theme-btn {
-  background: #e0e0e0;
-  color: #333;
-}
-
-.app.light .theme-btn:hover {
-  background: #ccc;
-}
-
-.app.dark .theme-btn {
-  background: #333;
-  color: #fff;
-}
-
-.app.dark .theme-btn:hover {
-  background: #555;
+.theme-btn:hover {
+  opacity: 0.8;
 }
 </style>

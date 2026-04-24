@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    public function up(): void
+    public function up(): void    // function  liason  avc IA
     {
         Schema::create('invoices', function (Blueprint $table) {
             $table->increments('bill_invoiceid');

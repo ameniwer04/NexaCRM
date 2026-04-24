@@ -1,0 +1,344 @@
+/* ============================================
+   DARK MODE GLOBAL — يمشي على كل الصفحات
+   ============================================ */
+
+.app.dark,
+.app.dark * {
+  transition: background 0.3s, color 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+
+/* ===== Cards / Panels ===== */
+.app.dark .stat-card,
+.app.dark .chart-card,
+.app.dark .recent-table,
+.app.dark .card,
+.app.dark .panel,
+.app.dark .modal,
+.app.dark .modal-content,
+.app.dark .kpi-card,
+.app.dark .table-container {
+  background: #16213e !important;
+  color: #f0f0f0 !important;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.4) !important;
+}
+
+/* ===== Text ===== */
+.app.dark h1,
+.app.dark h2,
+.app.dark h3,
+.app.dark h4,
+.app.dark p,
+.app.dark span,
+.app.dark label,
+.app.dark td,
+.app.dark li {
+  color: #f0f0f0 !important;
+}
+
+.app.dark .text-muted,
+.app.dark .subtitle,
+.app.dark .stat-info h3,
+.app.dark .activity-time,
+.app.dark .nav-section {
+  color: #9ca3af !important;
+}
+
+/* ===== Tables ===== */
+.app.dark table {
+  background: #16213e !important;
+}
+
+.app.dark th {
+  background: #0f0f2a !important;
+  color: #9ca3af !important;
+}
+
+.app.dark td {
+  border-bottom-color: #2e2e4e !important;
+}
+
+.app.dark tr:hover td {
+  background: #1e2a45 !important;
+}
+
+/* ===== Inputs / Selects ===== */
+.app.dark input,
+.app.dark select,
+.app.dark textarea {
+  background: #0f0f2a !important;
+  color: #f0f0f0 !important;
+  border-color: #2e2e4e !important;
+}
+
+.app.dark input::placeholder,
+.app.dark textarea::placeholder {
+  color: #6b7280 !important;
+}
+
+.app.dark input:focus,
+.app.dark select:focus,
+.app.dark textarea:focus {
+  border-color: #7c3aed !important;
+  outline: none !important;
+  box-shadow: 0 0 0 3px rgba(124,58,237,0.2) !important;
+}
+
+/* ===== Buttons ===== */
+.app.dark .btn-secondary,
+.app.dark button:not(.btn-primary):not(.logout-btn):not(.theme-btn):not(.sidebar-toggle) {
+  background: #1e2a45 !important;
+  color: #f0f0f0 !important;
+  border-color: #2e2e4e !important;
+}
+
+.app.dark .btn-secondary:hover {
+  background: #2e3a55 !important;
+}
+
+/* ===== Badges ===== */
+.app.dark .status-badge.active  { background: #14532d !important; color: #86efac !important; }
+.app.dark .status-badge.inactive { background: #450a0a !important; color: #fca5a5 !important; }
+.app.dark .badge-pending  { background: #451a03 !important; color: #fdba74 !important; }
+.app.dark .badge-done     { background: #14532d !important; color: #86efac !important; }
+
+/* ===== Progress Bar Track ===== */
+.app.dark .progress-bar {
+  background: #2e2e4e !important;
+}
+
+/* ===== Dividers / Borders ===== */
+.app.dark hr,
+.app.dark .divider {
+  border-color: #2e2e4e !important;
+}
+
+/* ===== Hover backgrounds ===== */
+.app.dark .activity-item:hover,
+.app.dark .nav-item:hover,
+.app.dark li:hover {
+  background: #1e2a45 !important;
+}
+
+/* ===== Scrollbar ===== */
+.app.dark ::-webkit-scrollbar {
+  width: 6px;
+}
+.app.dark ::-webkit-scrollbar-track {
+  background: #0f0f2a;
+}
+.app.dark ::-webkit-scrollbar-thumb {
+  background: #2e2e4e;
+  border-radius: 3px;
+}
+.app.dark ::-webkit-scrollbar-thumb:hover {
+  background: #7c3aed;
+}
+
+/* ================================================
+   DARK MODE SMART — يبدّل بس الخلفيات والنصوص
+   الألوان المقصودة (أحمر، أخضر، أزرق...) تبقى
+   ================================================ */
+
+/* ===== Global background ===== */
+.app.dark {
+  background: #0f0f1a;
+  color: #f0f0f0;
+}
+
+/* ===== Cards / Panels ===== */
+.app.dark [class*="card"],
+.app.dark [class*="Card"],
+.app.dark [class*="panel"],
+.app.dark [class*="Panel"],
+.app.dark [class*="box"],
+.app.dark [class*="Box"],
+.app.dark [class*="wrapper"]:not([class*="btn"]):not([class*="icon"]),
+.app.dark [class*="container"],
+.app.dark [class*="widget"],
+.app.dark [class*="modal"],
+.app.dark [class*="dialog"],
+.app.dark [class*="drawer"] {
+  background-color: #16213e;
+  border-color: #2e2e4e;
+}
+
+/* ===== Kanban ===== */
+.app.dark [class*="kanban"],
+.app.dark [class*="Kanban"],
+.app.dark [class*="pipeline"],
+.app.dark [class*="board"],
+.app.dark [class*="lane"],
+.app.dark [class*="stage"],
+.app.dark [class*="column"]:not([class*="grid-col"]) {
+  background-color: #16213e;
+  border-color: #2e2e4e;
+}
+
+/* ===== Layout zones ===== */
+.app.dark [class*="header"]:not([class*="badge"]):not([class*="status"]),
+.app.dark [class*="toolbar"],
+.app.dark [class*="topbar"],
+.app.dark [class*="content"]:not([class*="btn"]) {
+  background-color: #12122a;
+  border-color: #2e2e4e;
+}
+
+/* ===== Stats / KPI (background فقط) ===== */
+.app.dark [class*="stat-card"],
+.app.dark [class*="kpi"],
+.app.dark [class*="metric"],
+.app.dark [class*="summary-card"] {
+  background-color: #16213e;
+  border-color: #2e2e4e;
+}
+
+/* stat label فقط — الرقم والألوان يبقاو */
+.app.dark [class*="stat-info"] h3,
+.app.dark [class*="stat-label"],
+.app.dark [class*="kpi-label"] {
+  color: #9ca3af;
+}
+
+/* ===== Tables ===== */
+.app.dark table,
+.app.dark [class*="data-table"],
+.app.dark [class*="table-container"] {
+  background-color: #16213e;
+  border-color: #2e2e4e;
+}
+
+.app.dark th {
+  background-color: #0f0f2a;
+  color: #9ca3af;
+  border-color: #2e2e4e;
+}
+
+.app.dark td {
+  color: #e2e8f0;
+  border-color: #2e2e4e;
+}
+
+.app.dark tr:hover td {
+  background-color: #1e2a45;
+}
+
+/* ===== Headings ===== */
+.app.dark h1,
+.app.dark h2,
+.app.dark h3,
+.app.dark h4,
+.app.dark h5,
+.app.dark h6 {
+  color: #f0f0f0;
+}
+
+/* paragraphes et spans sans class seulement */
+.app.dark p:not([class]),
+.app.dark span:not([class]),
+.app.dark label:not([class]) {
+  color: #d1d5db;
+}
+
+.app.dark [class*="muted"],
+.app.dark [class*="subtitle"],
+.app.dark [class*="caption"],
+.app.dark [class*="secondary-text"],
+.app.dark [class*="-time"],
+.app.dark [class*="-date"] {
+  color: #9ca3af;
+}
+
+/* ===== Inputs ===== */
+.app.dark input,
+.app.dark select,
+.app.dark textarea {
+  background-color: #0f0f2a;
+  color: #f0f0f0;
+  border-color: #2e2e4e;
+}
+
+.app.dark input::placeholder,
+.app.dark textarea::placeholder {
+  color: #6b7280;
+}
+
+.app.dark input:focus,
+.app.dark select:focus,
+.app.dark textarea:focus {
+  border-color: #7c3aed;
+  box-shadow: 0 0 0 3px rgba(124,58,237,0.2);
+  outline: none;
+}
+
+/* ===== Buttons neutral فقط — ما نلمسوش الملوّنين ===== */
+.app.dark .btn-secondary,
+.app.dark [class*="btn-outline"],
+.app.dark [class*="btn-ghost"],
+.app.dark [class*="btn-default"] {
+  background-color: #1e2a45;
+  color: #f0f0f0;
+  border-color: #2e2e4e;
+}
+
+.app.dark .btn-secondary:hover,
+.app.dark [class*="btn-outline"]:hover {
+  background-color: #2e3a55;
+}
+
+/* ===== Progress bar track فقط ===== */
+.app.dark [class*="progress-bar"]:not([class*="fill"]):not([class*="progress-fill"]) {
+  background-color: #2e2e4e;
+}
+
+/* ===== Dividers ===== */
+.app.dark hr {
+  border-color: #2e2e4e;
+}
+
+/* ===== Dropdowns ===== */
+.app.dark [class*="dropdown-menu"],
+.app.dark [class*="dropdown-content"] {
+  background-color: #16213e;
+  border-color: #2e2e4e;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+
+/* ===== AI Components ===== */
+.app.dark [class*="assistant"],
+.app.dark [class*="Assistant"],
+.app.dark [class*="scoring"],
+.app.dark [class*="Scoring"],
+.app.dark [class*="forecast"],
+.app.dark [class*="Forecast"],
+.app.dark [class*="alert-item"],
+.app.dark [class*="alert-card"] {
+  background-color: #16213e;
+  border-color: #2e2e4e;
+}
+
+/* ===== Skeleton loaders ===== */
+.app.dark [class*="skeleton"],
+.app.dark [class*="shimmer"] {
+  background: linear-gradient(90deg, #1e2a45 25%, #2e3a55 50%, #1e2a45 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ===== Scrollbar ===== */
+.app.dark ::-webkit-scrollbar       { width: 6px; height: 6px; }
+.app.dark ::-webkit-scrollbar-track { background: #121257; }
+.app.dark ::-webkit-scrollbar-thumb { background: #2e2e4e; border-radius: 3px; }
+.app.dark ::-webkit-scrollbar-thumb:hover { background: #7c3aed; }
+
+/* ===== Transitions — background وborder فقط ===== */
+/* ❌ ما نحطوش color باش ما يأثرش على الألوان المقصودة */
+.app.dark *,
+.app.dark *::before,
+.app.dark *::after {
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}

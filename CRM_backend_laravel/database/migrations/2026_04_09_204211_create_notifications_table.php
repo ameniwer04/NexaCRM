@@ -9,15 +9,14 @@ return new class extends Migration
     /**
      * Run the migrations.
      */
-    public function up(): void
+
+    public function up()
     {
-        Schema::create('notifications', function (Blueprint $table) {
-            $table->uuid('id')->primary();
-            $table->string('type');
-            $table->morphs('notifiable');
-            $table->text('data');
-            $table->timestamp('read_at')->nullable();
-            $table->timestamps();
+        Schema::table('notifications', function (Blueprint $table) {
+            $table->string('title')->nullable()->after('type');
+            $table->string('message')->nullable()->after('title');
+            $table->string('icon')->default('🔔')->after('message');
+            $table->string('color')->default('#6366f1')->after('icon');
         });
     }
 

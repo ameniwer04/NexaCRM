@@ -34,5 +34,9 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
+    //IA
+    'groq' => [
+        'key' => env('GROQ_API_KEY'),
+    ],
 
 ];

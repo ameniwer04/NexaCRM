@@ -27,6 +27,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/authStore'
+import './style.css'  // ← هي هاذي، موجودة
 
 const email = ref('')
 const password = ref('')

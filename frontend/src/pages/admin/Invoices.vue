@@ -69,6 +69,7 @@
         <thead>
           <tr>
             <th>ID</th>
+            <th>QR</th> <!-- ✅ New Column -->
             <th>Client</th>
             <th>Montant</th>
             <th>Statut</th>
@@ -78,15 +79,54 @@
         </thead>
         <tbody>
           <tr v-for="invoice in filteredInvoices" :key="invoice.bill_invoiceid">
+            <!-- ID -->
             <td class="td-id">#{{ invoice.bill_invoiceid }}</td>
+
+            <!-- QR Code Section -->
+            <td class="td-qr">
+              <div class="qr-container">
+                <div class="qr-wrapper" v-html="invoice.qr_code_svg"></div>
+                
+                <!-- Modal popup on hover -->
+                <div class="qr-fixed-modal">
+                  <div class="modal-content">
+                    <h3>Détails de la Facture</h3>
+                    <div class="modal-body">
+                      <div class="qr-large-box" v-html="invoice.qr_code_svg"></div>
+                      <div class="invoice-info">
+                        <p><strong>ID:</strong> #{{ invoice.bill_invoiceid }}</p>
+                        <p><strong>Client:</strong> {{ getClientName(invoice.bill_clientid) }}</p>
+                        <p><strong>Montant:</strong> {{ Number(invoice.bill_final_amount).toLocaleString('fr-FR') }} TND</p>
+                        <p><strong>Date:</strong> {{ invoice.bill_date ? invoice.bill_date.substring(0, 10) : '—' }}</p>
+                        <span class="scan-hint">📷 Scannez للتثبت</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </td>
+
+            <!-- Client -->
             <td>{{ getClientName(invoice.bill_clientid) }}</td>
-            <td class="td-amount">{{ Number(invoice.bill_final_amount).toLocaleString('fr-FR') }} TND</td>
+
+            <!-- Montant -->
+            <td class="td-amount">
+              {{ Number(invoice.bill_final_amount).toLocaleString('fr-FR') }} TND
+            </td>
+
+            <!-- Statut -->
             <td>
               <span :class="['status-badge', invoice.bill_status]">
                 {{ statusLabel(invoice.bill_status) }}
               </span>
             </td>
-            <td class="td-date">{{ invoice.bill_date ? invoice.bill_date.substring(0, 10) : '—' }}</td>
+
+            <!-- Date -->
+            <td class="td-date">
+              {{ invoice.bill_date ? invoice.bill_date.substring(0, 10) : '—' }}
+            </td>
+
+            <!-- Actions -->
             <td>
               <div class="action-buttons">
                 <button @click="editInvoice(invoice)" class="btn-icon btn-icon--edit" title="Modifier">
@@ -95,7 +135,7 @@
                     <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
                   </svg>
                 </button>
-                <!-- ✅ Bouton Payer — uniquement si unpaid -->
+
                 <button
                   v-if="invoice.bill_status === 'unpaid'"
                   @click="openPayModal(invoice)"
@@ -107,6 +147,7 @@
                     <line x1="1" y1="10" x2="23" y2="10"/>
                   </svg>
                 </button>
+
                 <button @click="deleteInvoice(invoice.bill_invoiceid)" class="btn-icon btn-icon--delete" title="Supprimer">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
@@ -117,14 +158,17 @@
               </div>
             </td>
           </tr>
+
+          <!-- Empty State -->
           <tr v-if="filteredInvoices.length === 0">
-            <td colspan="6" class="td-empty">Aucune facture trouvée</td>
+            <td colspan="7" class="td-empty">Aucune facture trouvée</td>
           </tr>
         </tbody>
+
       </table>
     </div>
 
-    <!-- ✅ Modal Paiement -->
+    <!-- Modal Paiement -->
     <div v-if="showPayModal" class="modal-overlay" @click.self="closePayModal">
       <div class="modal-content">
         <div class="modal-header">
@@ -136,13 +180,16 @@
           </button>
         </div>
 
+        <!-- ✅ QR Preview in Payment Modal -->
         <div class="pay-invoice-info" v-if="payingInvoice">
-          <span class="pay-invoice-label">Facture</span>
-          <span class="pay-invoice-id">#{{ payingInvoice.bill_invoiceid }}</span>
-          <span class="pay-invoice-sep">·</span>
-          <span class="pay-invoice-client">{{ getClientName(payingInvoice.bill_clientid) }}</span>
-          <span class="pay-invoice-sep">·</span>
-          <span class="pay-invoice-amount">{{ Number(payingInvoice.bill_final_amount).toLocaleString('fr-FR') }} TND</span>
+          <div class="pay-qr-preview" v-html="payingInvoice.qr_code_svg"></div>
+          <div class="pay-text-info">
+            <span class="pay-invoice-label">Facture</span>
+            <span class="pay-invoice-id">#{{ payingInvoice.bill_invoiceid }}</span>
+            <span class="pay-invoice-sep">·</span>
+            <span class="pay-invoice-client">{{ getClientName(payingInvoice.bill_clientid) }}</span>
+            <div class="pay-invoice-amount">{{ Number(payingInvoice.bill_final_amount).toLocaleString('fr-FR') }} TND</div>
+          </div>
         </div>
 
         <form @submit.prevent="savePayment" class="modal-form">
@@ -184,10 +231,6 @@
           <div class="modal-footer">
             <button type="button" @click="closePayModal" class="btn-secondary">Annuler</button>
             <button type="submit" class="btn-primary" :disabled="savingPay">
-              <svg v-if="!savingPay" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
-                <line x1="1" y1="10" x2="23" y2="10"/>
-              </svg>
               <span v-if="savingPay" class="spinner-sm"></span>
               {{ savingPay ? 'Enregistrement...' : 'Enregistrer le paiement' }}
             </button>
@@ -209,6 +252,12 @@
         </div>
 
         <form @submit.prevent="saveInvoice" class="modal-form">
+          <!-- ✅ Show QR Preview when editing -->
+          <div v-if="editingInvoice" class="edit-qr-preview">
+             <div class="qr-box" v-html="editingInvoice.qr_code_svg"></div>
+             <p>Aperçu du QR Code</p>
+          </div>
+
           <div class="form-row">
             <div class="form-group">
               <label>Client <span class="required">*</span></label>
@@ -265,6 +314,7 @@ interface Invoice {
   bill_final_amount: number
   bill_status: string
   bill_date: string
+  qr_code_svg?: string // ✅ New Field
 }
 
 const invoices = ref<Invoice[]>([])
@@ -289,7 +339,7 @@ const emptyForm = () => ({
   bill_clientid: clients.value[0]?.client_id ?? null,
   bill_final_amount: 0,
   bill_status: 'unpaid',
-  bill_date: ''
+  bill_date: new Date().toISOString().substring(0, 10)
 })
 
 const emptyPayForm = () => ({
@@ -363,7 +413,6 @@ const saveInvoice = async () => {
   }
 }
 
-// ✅ Ouvrir modal paiement
 const openPayModal = (invoice: Invoice) => {
   payingInvoice.value = invoice
   payForm.value = emptyPayForm()
@@ -374,35 +423,29 @@ const openPayModal = (invoice: Invoice) => {
 const closePayModal = () => {
   showPayModal.value  = false
   payingInvoice.value = null
-  payForm.value       = emptyPayForm()
+  payForm.value        = emptyPayForm()
 }
 
-// ✅ Enregistrer paiement → marquer facture paid
 const savePayment = async () => {
   if (!payingInvoice.value) return
   savingPay.value = true
   try {
-    // 1. Créer le paiement
     await axios.post('http://192.168.153.128:8000/api/payments', {
       payment_invoiceid:      payingInvoice.value.bill_invoiceid,
-      payment_clientid:       payingInvoice.value.bill_clientid,
-      payment_amount:         payForm.value.payment_amount,
-      payment_date:           payForm.value.payment_date,
-      payment_gateway:        payForm.value.payment_gateway,
+      payment_clientid:        payingInvoice.value.bill_clientid,
+      payment_amount:          payForm.value.payment_amount,
+      payment_date:            payForm.value.payment_date,
+      payment_gateway:         payForm.value.payment_gateway,
       payment_transaction_id: payForm.value.payment_transaction_id,
       payment_notes:          payForm.value.payment_notes,
-      payment_type:           'manual',
+      payment_type:            'manual',
     })
 
-    // 2. Marquer la facture comme payée
     await axios.put(`http://192.168.153.128:8000/api/invoices/${payingInvoice.value.bill_invoiceid}`, {
       bill_status: 'paid'
     })
 
-    // 3. Update local
-    const idx = invoices.value.findIndex(i => i.bill_invoiceid === payingInvoice.value!.bill_invoiceid)
-    if (idx !== -1) invoices.value[idx].bill_status = 'paid'
-
+    await fetchInvoices()
     closePayModal()
     showToast('Paiement enregistré ✓')
   } catch {
@@ -451,106 +494,183 @@ onMounted(fetchInvoices)
 
 @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 12px;
-  margin-bottom: 1.5rem;
-}
-
-.stat-card { border-radius: 12px; padding: 1rem 1.25rem; display: flex; align-items: center; gap: 14px; border: 0.5px solid transparent; transition: transform 0.15s ease; cursor: default; }
-.stat-card:hover { transform: translateY(-2px); }
+/* Stats */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 1.5rem; }
+.stat-card { border-radius: 12px; padding: 1rem 1.25rem; display: flex; align-items: center; gap: 14px; border: 0.5px solid transparent; transition: transform 0.15s ease; }
 .stat-card--purple { background: #EEEDFE; border-color: #CECBF6; }
-.stat-card--purple .stat-card__icon { background: #534AB7; color: #fff; }
-.stat-card--purple .stat-card__number { color: #3C3489; }
 .stat-card--green { background: #E1F5EE; border-color: #9FE1CB; }
-.stat-card--green .stat-card__icon { background: #1D9E75; color: #fff; }
-.stat-card--green .stat-card__number { color: #085041; }
 .stat-card--orange { background: #FAECE7; border-color: #F5C4B3; }
-.stat-card--orange .stat-card__icon { background: #D85A30; color: #fff; }
-.stat-card--orange .stat-card__number { color: #993C1D; }
-.stat-card__icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.stat-card__number { font-size: 22px; font-weight: 500; line-height: 1.2; }
+.stat-card__icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+.stat-card__number { font-size: 22px; font-weight: 500; }
 .stat-card__label { font-size: 12px; color: #888; }
 
+/* Table & QR */
+.td-qr { width: 60px; text-align: center; }
+.qr-wrapper :deep(svg) {
+    width: 35px;
+    height: 35px;
+    background: white;
+    padding: 2px;
+    border-radius: 4px;
+    border: 1px solid #eee;
+}
+
+/* Payment QR Preview */
+.pay-invoice-info { display: flex; align-items: center; gap: 15px; padding: 1.25rem; background: #EEEDFE; border-bottom: 0.5px solid #CECBF6; }
+.pay-qr-preview :deep(svg) { width: 60px; height: 60px; background: white; padding: 4px; border-radius: 8px; }
+.pay-invoice-amount { font-size: 18px; font-weight: 700; color: #534AB7; margin-top: 4px; }
+
+/* Edit QR Preview */
+.edit-qr-preview { text-align: center; margin-bottom: 20px; padding: 15px; background: #fafaf8; border-radius: 10px; border: 1px dashed #ddd; }
+.edit-qr-preview .qr-box :deep(svg) { width: 100px; height: 100px; margin: 0 auto; }
+.edit-qr-preview p { font-size: 11px; color: #999; margin-top: 8px; text-transform: uppercase; }
+
+/* Header & Search */
 .page-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 1.25rem; }
 .search-box { position: relative; flex: 1; max-width: 340px; }
-.search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #999; pointer-events: none; }
-.search-box input { width: 100%; padding: 9px 14px 9px 36px; border: 0.5px solid #ddddd8; border-radius: 8px; font-size: 13px; background: #fff; color: #1a1a1a; transition: border-color 0.2s; }
-.search-box input:focus { outline: none; border-color: #7F77DD; }
+.search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #999; }
+.search-box input { width: 100%; padding: 9px 14px 9px 36px; border: 0.5px solid #ddddd8; border-radius: 8px; font-size: 13px; }
 
-.btn-primary { display: flex; align-items: center; gap: 6px; background: #534AB7; color: #fff; border: none; border-radius: 8px; padding: 9px 16px; font-size: 13px; font-weight: 500; cursor: pointer; transition: background 0.2s, transform 0.15s; white-space: nowrap; }
-.btn-primary:hover:not(:disabled) { background: #3C3489; transform: translateY(-1px); }
-.btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
-.btn-secondary { background: #f1efe8; color: #444; border: 0.5px solid #ddddd8; border-radius: 8px; padding: 9px 16px; font-size: 13px; font-weight: 500; cursor: pointer; transition: background 0.2s; }
-.btn-secondary:hover { background: #e5e3db; }
+/* Buttons */
+.btn-primary { display: flex; align-items: center; gap: 6px; background: #534AB7; color: #fff; border: none; border-radius: 8px; padding: 9px 16px; cursor: pointer; }
+.btn-secondary { background: #f1efe8; color: #444; border: 0.5px solid #ddddd8; border-radius: 8px; padding: 9px 16px; cursor: pointer; }
 
-.state-msg { display: flex; align-items: center; gap: 8px; color: #888; font-size: 14px; padding: 2rem 0; }
-.spinner { width: 16px; height: 16px; border: 2px solid #ddd; border-top-color: #534AB7; border-radius: 50%; animation: spin 0.7s linear infinite; }
-.spinner-sm { width: 13px; height: 13px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.7s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-.error-msg { background: #FAECE7; border: 0.5px solid #F5C4B3; color: #993C1D; border-radius: 8px; padding: 12px 16px; font-size: 13px; }
-
-.table-container { background: #fff; border-radius: 12px; border: 0.5px solid #e5e5e0; overflow-x: auto; }
-.table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.table th { padding: 11px 16px; text-align: left; font-size: 11px; font-weight: 500; color: #999; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 0.5px solid #ededeb; background: #fafaf8; }
-.table td { padding: 13px 16px; border-bottom: 0.5px solid #f1f1ee; color: #1a1a1a; vertical-align: middle; }
-.table tbody tr:last-child td { border-bottom: none; }
-.table tbody tr:hover td { background: #fafaf8; }
-.td-id { color: #999; font-variant-numeric: tabular-nums; }
-.td-amount { font-weight: 500; font-variant-numeric: tabular-nums; }
-.td-date { color: #666; }
-.td-empty { text-align: center; padding: 2rem; color: #bbb; }
-
-.status-badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; }
-.status-badge.paid   { background: #E1F5EE; color: #085041; }
-.status-badge.unpaid { background: #FAECE7; color: #993C1D; }
-.status-badge.draft  { background: #F1EFE8; color: #444441; }
-
-.action-buttons { display: flex; gap: 6px; }
-.btn-icon { width: 30px; height: 30px; border-radius: 6px; border: 0.5px solid #e5e5e0; background: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background 0.15s, border-color 0.15s; color: #666; }
-.btn-icon--edit:hover   { background: #EEEDFE; border-color: #CECBF6; color: #534AB7; }
-.btn-icon--pay:hover    { background: #E1F5EE; border-color: #9FE1CB; color: #085041; }
-.btn-icon--delete:hover { background: #FAECE7; border-color: #F5C4B3; color: #D85A30; }
-
-/* ✅ Pay invoice info bar */
-.pay-invoice-info { display: flex; align-items: center; gap: 8px; padding: 10px 1.5rem; background: #EEEDFE; border-bottom: 0.5px solid #CECBF6; font-size: 13px; flex-wrap: wrap; }
-.pay-invoice-label { color: #999; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
-.pay-invoice-id { font-weight: 600; color: #534AB7; }
-.pay-invoice-sep { color: #ccc; }
-.pay-invoice-client { color: #1a1a1a; font-weight: 500; }
-.pay-invoice-amount { color: #534AB7; font-weight: 600; }
-
-.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.35); display: flex; align-items: center; justify-content: center; z-index: 1000; animation: fadeIn 0.2s ease; }
-.modal-content { background: #fff; border-radius: 14px; width: 90%; max-width: 560px; max-height: 90vh; overflow-y: auto; border: 0.5px solid #e5e5e0; }
+/* Modal */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.35); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+.modal-content { background: #fff; border-radius: 14px; width: 90%; max-width: 560px; max-height: 90vh; overflow-y: auto; }
 .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 1.5rem; border-bottom: 0.5px solid #ededeb; }
-.modal-header h2 { font-size: 16px; font-weight: 500; color: #1a1a1a; margin: 0; }
-.close-btn { width: 32px; height: 32px; border-radius: 8px; border: 0.5px solid #e5e5e0; background: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #999; transition: background 0.15s, color 0.15s; }
-.close-btn:hover { background: #f1efe8; color: #1a1a1a; }
 .modal-form { padding: 1.25rem 1.5rem; }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
-.form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 4px; }
-.form-group label { font-size: 13px; font-weight: 500; color: #444; }
-.required { color: #D85A30; }
-.form-group input,
-.form-group select,
-.form-group textarea { padding: 9px 12px; border: 0.5px solid #ddddd8; border-radius: 8px; font-size: 13px; color: #1a1a1a; background: #fff; transition: border-color 0.2s; font-family: inherit; resize: vertical; }
-.form-group input:focus,
-.form-group select:focus,
-.form-group textarea:focus { outline: none; border-color: #7F77DD; }
-.modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 1.25rem; padding-top: 1.25rem; border-top: 0.5px solid #ededeb; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group input, select, textarea { padding: 9px 12px; border: 0.5px solid #ddddd8; border-radius: 8px; font-size: 13px; }
+
+/* Badges */
+.status-badge { padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+.status-badge.paid { background: #E1F5EE; color: #085041; }
+.status-badge.unpaid { background: #FAECE7; color: #993C1D; }
+
+/* Table UI */
+.table-container { background: #fff; border-radius: 12px; border: 0.5px solid #e5e5e0; overflow: hidden; }
+.table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.table th { padding: 12px 16px; text-align: left; background: #fafaf8; color: #999; font-size: 11px; text-transform: uppercase; }
+.table td { padding: 12px 16px; border-bottom: 0.5px solid #f1f1ee; }
+
+.action-buttons { display: flex; gap: 6px; }
+.btn-icon { width: 30px; height: 30px; border-radius: 6px; border: 1px solid #eee; background: white; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 
 /* Toast */
-.toast { position: fixed; bottom: 24px; right: 24px; padding: 12px 20px; border-radius: 10px; font-size: 13px; font-weight: 500; box-shadow: 0 4px 16px rgba(0,0,0,0.12); z-index: 2000; animation: slideUp 0.3s ease; }
+.toast { position: fixed; bottom: 24px; right: 24px; padding: 12px 20px; border-radius: 10px; z-index: 2000; }
 .toast.success { background: #E1F5EE; color: #085041; border: 0.5px solid #9FE1CB; }
-.toast.error   { background: #FAECE7; color: #993C1D; border: 0.5px solid #F5C4B3; }
-@keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+<style scoped>
+.qr-container {
+    position: relative;
+    cursor: zoom-in;
+    display: inline-block;
+}
 
-@media (max-width: 600px) {
-  .invoices-page { padding: 1rem; }
-  .page-header { flex-direction: column; align-items: stretch; }
-  .search-box { max-width: 100%; }
-  .form-row { grid-template-columns: 1fr; }
-  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+.qr-wrapper {
+    width: 35px;
+    height: 35px;
+}
+
+/* التنسيق للـ SVG اللي يجي من الباكند */
+.qr-wrapper :deep(svg), .qr-large :deep(svg) {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+<style scoped>
+.qr-container {
+    position: relative;
+    display: inline-block;
+}
+
+.qr-wrapper {
+    width: 35px;
+    height: 35px;
+    cursor: pointer;
+    border: 1px solid #eee;
+    padding: 2px;
+    border-radius: 4px;
+}
+
+.qr-wrapper :deep(svg) {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+/* النافذة تولي Fixed يعني تظهر في وسط الشاشة بالنسبة للمتصفح مش للجدول */
+.qr-fixed-modal {
+    display: none;
+    position: fixed; /* تخرج من سياق الجدول */
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%); /* تجيبها في الوسط بالضبط */
+    z-index: 9999; /* تطلع فوق كل شيء */
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    border: 1px solid #ddd;
+    width: 350px;
+}
+
+.qr-container:hover .qr-fixed-modal {
+    display: block;
+    animation: zoomIn 0.2s ease-out;
+}
+
+.modal-content h3 {
+    margin-top: 0;
+    font-size: 16px;
+    color: #333;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 10px;
+    text-align: center;
+}
+
+.modal-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.qr-large-box {
+    width: 180px;
+    height: 180px;
+    background: #f9f9f9;
+    padding: 10px;
+    border-radius: 10px;
+}
+
+.qr-large-box :deep(svg) {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.invoice-info {
+    width: 100%;
+    text-align: left;
+    font-size: 13px;
+    color: #555;
+}
+
+.invoice-info p {
+    margin: 5px 0;
+}
+
+.scan-hint {
+    display: block;
+    text-align: center;
+    margin-top: 10px;
+    font-weight: bold;
+    color: #2ecc71;
+}
+
+@keyframes zoomIn {
+    from { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+    to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 }
 </style>
